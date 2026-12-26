@@ -52,7 +52,15 @@ public enum ClipboardError: LocalizedError {
             if let text = payload.text { item.setString(text, forType: .string) }
             if let rtf = payload.rtf { item.setData(rtf, forType: .rtf) }
             if let html = payload.html { item.setData(html, forType: .html) }
-            if let png = payload.png { item.setData(png, forType: .png) }
+            if let png = payload.png {
+                guard item.setData(png, forType: .png) else { throw ClipboardError.writeFailed }
+                // Offer both formats in one publication, before the remote client sees the change.
+                if let bitmap = NSBitmapImageRep(data: png),
+                   bitmap.pixelsHigh > 0, bitmap.pixelsWide <= 40_000_000 / bitmap.pixelsHigh,
+                   let tiff = bitmap.tiffRepresentation {
+                    item.setData(tiff, forType: .tiff)
+                }
+            }
             if payload.kind == .link, let url = payload.text { item.setString(url, forType: .URL) }
         }
         item.setData(Data(), forType: NSPasteboard.PasteboardType(CapturePolicy.ownType))

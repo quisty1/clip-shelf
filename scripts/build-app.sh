@@ -1,18 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 PROJECT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
-DESTINATION="${1:-$PROJECT_DIR/dist}"
+DESTINATION="${1:-/Applications}"
+SIGNING_DIR="$HOME/Library/Application Support/ClipShelf Signing"
+KEYCHAIN="$SIGNING_DIR/signing.keychain-db"
+if [[ ! -f "$KEYCHAIN" || ! -f "$SIGNING_DIR/password" ]]; then
+    printf 'Set up the local signing identity first: bash "%s/scripts/create-signing-key.sh"\n' "$PROJECT_DIR" >&2
+    exit 1
+fi
 mkdir -p "$DESTINATION"
 DESTINATION="$(cd -- "$DESTINATION" && pwd)"
 cd "$PROJECT_DIR"
 swift build -c release --product ClipShelf --arch arm64
 BINARY_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
-APP="$DESTINATION/ClipShelf.app"
+STAGING_DIR="$(mktemp -d "$DESTINATION/.clipshelf-build.XXXXXXXX")"
+trap 'rm -rf -- "$STAGING_DIR"' EXIT
+APP="$STAGING_DIR/ClipShelf.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY_DIR/ClipShelf" "$APP/Contents/MacOS/ClipShelf"
 # SwiftPM resource bundles must travel with the executable, including outside .build.
 RESOURCE_BUNDLE="ClipShelf_ClipShelfCore.bundle"
-rm -rf "$APP/Contents/Resources/$RESOURCE_BUNDLE"
 cp -R "$BINARY_DIR/$RESOURCE_BUNDLE" "$APP/Contents/Resources/$RESOURCE_BUNDLE"
 for LANGUAGE in en ru; do
     mkdir -p "$APP/Contents/Resources/$LANGUAGE.lproj"
@@ -40,7 +47,9 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 swift "$PROJECT_DIR/scripts/MakeIcon.swift" "$APP/Contents/Resources/AppIcon.icns"
-codesign --force --sign - --identifier app.clipshelf.mac "$APP"
-codesign --verify --strict "$APP"
+/usr/bin/security unlock-keychain -p "$(< "$SIGNING_DIR/password")" "$KEYCHAIN"
+/usr/bin/codesign --force --keychain "$KEYCHAIN" --sign 'ClipShelf Local Code Signing' --timestamp=none "$APP"
+/usr/bin/codesign --verify --strict "$APP"
 plutil -lint "$APP/Contents/Info.plist"
-printf 'Готово: %s\n' "$APP"
+swift "$PROJECT_DIR/scripts/InstallApp.swift" "$APP" "$DESTINATION"
+printf 'Готово: %s\n' "$DESTINATION/ClipShelf.app"

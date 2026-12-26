@@ -20,7 +20,7 @@ public enum AppTheme: String, CaseIterable, Sendable {
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:)) ?? .english
+        language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:)) ?? (defaults.string(forKey: "language") == nil && (defaults.stringArray(forKey: "AppleLanguages") ?? Locale.preferredLanguages).first?.hasPrefix("ru") == true ? .russian : .english)
         theme = defaults.string(forKey: "theme").flatMap(AppTheme.init(rawValue:)) ?? .system
     }
 }

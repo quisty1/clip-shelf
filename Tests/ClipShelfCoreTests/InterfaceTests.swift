@@ -8,7 +8,7 @@ import ClipShelfCore
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(["ru"], forKey: "AppleLanguages")
         let settings = InterfacePreferences(defaults: defaults)
-        expect(settings.language == .english)
+        expect(settings.language == .russian)
         expect(settings.theme == .system)
         settings.language = .russian
         settings.theme = .dark

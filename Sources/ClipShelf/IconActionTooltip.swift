@@ -37,6 +37,7 @@ private struct IconActionHelp: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(ShelfHoverAppearance(inside: hovering, scale: 1.07, radius: 7))
             .accessibilityLabel(title)
             .background {
                 IconActionHover { inside in

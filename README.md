@@ -13,15 +13,22 @@ With Swift 6.2 or later from the macOS Command Line Tools:
 ```sh
 git clone https://github.com/quisty1/clip-shelf.git
 cd clip-shelf
+bash scripts/create-signing-key.sh
 bash scripts/build-app.sh
-open dist/ClipShelf.app
+open /Applications/ClipShelf.app
 ```
 
-Move the app to Applications for regular use. Follow the welcome screen to enable clipboard reading where macOS requires it, and grant permission for direct paste only if you want that feature. Copy something new, then press **⌘⇧V** or click the menu bar icon. Use **⌘F** to search, **Enter** to paste into the previous app, or **⌘Enter** to copy and close. The app uses an ad hoc signature; macOS may ask for permissions again after a rebuild.
+Create the local signing identity once per Mac. Run `bash scripts/build-app.sh` again to update. It verifies the new bundle, replaces `/Applications/ClipShelf.app`, and reopens ClipShelf if it was running. Keep the same local signing identity so macOS can recognize the app across rebuilds. When migrating from an ad hoc build, macOS may ask you to grant permissions once for the newly signed app.
+
+Follow the welcome screen to enable clipboard reading where macOS requires it, and grant permission for direct paste if you want that feature. Copy something new, then press **⌘⇧V** or click the menu bar icon. Use **⌘F** to search, **Enter** to paste into the previous app, or **⌘Enter** to copy and close.
+
+### Library
+
+The library stays in one resizable window. Drag its dividers, use ⌘K for actions or ⌘, for preferences. Use ⌘1–9 to paste a result and Space to preview after selecting a row. Without automatic paste, Enter copies and returns to the previous app. Combine search terms with `app:Safari`, `type:link`, `is:favorite` or `in:Work`. Drag selected rows to a collection. Use {{name}} and {{date}} in snippets.
 
 ### History and privacy
 
-History defaults to 1,000 ordinary items over 30 days. Favorites, templates and items in collections stay until you remove them. Use pause or app exclusions for sensitive content. Core Data and images are stored under `~/Library/Application Support/ClipShelf/`; the app adds no separate encryption. File and folder copies are ignored. Set language and appearance in Settings.
+History defaults to 1,000 ordinary items over 30 days. Favorites, templates and items in collections stay until you remove them. Use pause or app exclusions for sensitive content. Core Data and images are stored under `~/Library/Application Support/ClipShelf/`; the app adds no separate encryption. File and folder copies are ignored. Set language and appearance in Settings. The optional Touch ID or Mac password check locks the library after closing it. Exported JSON includes clipboard contents and is unencrypted. Import merges records by ID. Only import trusted files.
 
 ### Checks
 
@@ -29,7 +36,7 @@ Run `swift run ClipShelfChecks` for behavior checks or `bash scripts/check-inter
 
 ## Русский
 
-Нативный менеджер буфера обмена для Mac с Apple Silicon и macOS 14 или новее. Интерфейс на английском и русском; по умолчанию — English. Работает локально, без аккаунта, сервера, аналитики и сетевых запросов.
+Нативный менеджер буфера обмена для Mac с Apple Silicon и macOS 14 или новее. Интерфейс на английском и русском; при первом запуске язык выбирается по языку macOS. Работает локально, без аккаунта, сервера, аналитики и сетевых запросов.
 
 ### Запуск
 
@@ -41,11 +48,11 @@ Run `swift run ClipShelfChecks` for behavior checks or `bash scripts/check-inter
 
 Содержимое буфера до первого запуска не импортируется. После переноса приложения в «Программы» запускайте его оттуда, чтобы системные разрешения относились к постоянному расположению.
 
-Сборка подписана локально (ad hoc), без Apple Developer ID и нотарификации. Она предназначена для локального использования на вашем Mac. После самостоятельной пересборки macOS может потребовать заново предоставить разрешение на вставку. Если переключатель ClipShelf включён, но приложение сообщает об отсутствии доступа, запись может относиться к прежней сборке: выделите ClipShelf в этом разделе, нажмите «−», затем «+» и добавьте текущую `.app` заново. Кнопка «Показать текущее приложение в Finder» в настройках ClipShelf помогает выбрать правильный файл.
+При переходе со старой сборки с подписью ad hoc macOS может один раз снова запросить разрешение. Если в Системных настройках осталась старая запись ClipShelf, выделите её, нажмите «−», затем «+» и добавьте `/Applications/ClipShelf.app`. Кнопка «Показать текущее приложение в Finder» в настройках ClipShelf помогает выбрать нужный файл.
 
 ### Язык и оформление
 
-В настройках → **Appearance / Оформление** выберите **English / Русский** и тему **System / Light / Dark** (Системная / Светлая / Тёмная). Изменения применяются сразу ко всем окнам и меню и сохраняются между запусками. По умолчанию, включая обновление с прежней версии, используются English и системная тема. Системная тема следует оформлению macOS.
+В настройках → **Appearance / Оформление** выберите **English / Русский** и тему **System / Light / Dark** (Системная / Светлая / Тёмная). Изменения применяются сразу ко всем окнам и меню и сохраняются между запусками. Если язык ещё не выбран, для русской системы используется русский, для остальных — английский. По умолчанию тема системная. Системная тема следует оформлению macOS.
 
 ### Управление
 
@@ -58,6 +65,19 @@ Run `swift run ClipShelfChecks` for behavior checks or `bash scripts/check-inter
 | Перейти к поиску | ⌘F |
 | Сохранить текст в режиме редактирования | ⌘S |
 | Закрыть окно / отменить диалог | Escape |
+| Открыть меню действий для одной записи | ⌘K |
+| Открыть настройки | ⌘, |
+| Вставить одну из первых девяти записей выдачи | ⌘1–9 |
+| Вставить без форматирования | ⇧Enter |
+| Развернуть предпросмотр после выбора строки | Пробел |
+| Избранное / редактирование / новый шаблон | ⌘D / ⌘E / ⌘N |
+| Удалить выделенные записи / отменить в течение 8 секунд | ⌘⌫ / ⌘Z |
+
+Без разрешения на автовставку Enter и двойной щелчок копируют запись и возвращают в предыдущее приложение. Вставьте через ⌘V. При вводе поискового запроса пробел остаётся частью текста. Опция «Сохранять фильтры при открытии» действует в текущем сеансе.
+
+Запросы `app:Safari type:link`, `is:favorite` и `in:Работа` можно сочетать с обычными словами. Доступны типы `text`, `link` и `image`. Для выбора нескольких записей используйте ⌘ или Shift и щелчок. Перетащите выбранное на коллекцию или воспользуйтесь групповой панелью справа.
+
+Поля шаблонов записываются как `{{имя}}`. Перед вставкой или копированием появится форма, поле `{{date}}` заполняется текущей датой. Для изображений доступны масштаб, сохранение и локальное распознавание текста. Ссылку можно скопировать без распространённых рекламных меток.
 
 Контекстное меню записи открывает действия вставки без форматирования, удаления пробелов по краям и смены регистра. Преобразования не меняют сохранённый оригинал. Здесь же можно добавить запись в избранное, в несколько коллекций или создать из текста шаблон. Существующие шаблоны редактируются через это же меню. Кнопка «Новый шаблон» создаёт заготовку с названием и текстом.
 
@@ -68,6 +88,12 @@ Run `swift run ClipShelfChecks` for behavior checks or `bash scripts/check-inter
 Щелчок правой кнопкой по значку в строке меню открывает паузу, настройки и команду завершения. Закрытие окна оставляет приложение работающим. Автозапуск выключен; его можно включить в настройках. macOS может запросить отдельное подтверждение объекта входа.
 
 ### Хранение и приватность
+
+- В настройках истории можно задать отдельный срок для текста, ссылок и изображений. Если изменение удалит записи, приложение покажет их количество до применения.
+- В меню значка ClipShelf и по правому щелчку на паузе доступны интервалы 5, 15, 30 и 60 минут. Кнопка с глазом скрывает содержимое записей, сохраняя названия коллекций и строку поиска.
+- В разделе «Приватность» можно включить разблокировку через Touch ID или пароль Mac после закрытия окна. Запись истории в фоне продолжится.
+- Раздел «Дополнительно» позволяет экспортировать библиотеку в незашифрованный JSON и импортировать её с объединением по идентификаторам. Загружайте файлы только из доверенных источников. При импорте действуют текущие ограничения хранения.
+
 
 - По умолчанию сохраняются 1000 обычных записей за 30 дней. Избранное, шаблоны и записи коллекций сохраняются до ручного удаления.
 - Данные: `~/Library/Application Support/ClipShelf/`. Метаданные и текст — локальная база Core Data / SQLite, изображения — папка `Images`. Настройки — стандартные настройки приложения `app.clipshelf.mac`.
@@ -86,11 +112,14 @@ Run `swift run ClipShelfChecks` for behavior checks or `bash scripts/check-inter
 ```sh
 git clone https://github.com/quisty1/clip-shelf.git
 cd clip-shelf
+bash scripts/create-signing-key.sh
 bash scripts/build-app.sh
-open dist/ClipShelf.app
+open /Applications/ClipShelf.app
 ```
 
-Чтобы указать каталог результата:
+Создайте ключ подписи один раз на этом Mac. Для обновления снова запустите `bash scripts/build-app.sh`. Скрипт проверит подпись новой сборки, заменит `/Applications/ClipShelf.app`, удалит старый пакет и перезапустит ClipShelf, если он был открыт. Сохраняйте локальную связку ключей ClipShelf, чтобы macOS узнавала приложение после пересборки. Сборка предназначена для локального использования.
+
+Каталог для отдельной сборки можно передать аргументом.
 
 ```sh
 bash scripts/build-app.sh /полный/путь/к/каталогу
@@ -104,6 +133,8 @@ bash scripts/build-app.sh /полный/путь/к/каталогу
 
 ```sh
 swift run ClipShelfChecks
+CLIPSHELF_SNAPSHOTS="$PWD/.build/screens" bash scripts/check-interface.sh
+CLIPSHELF_BASELINE="$PWD/.build/screens" CLIPSHELF_SNAPSHOTS="$PWD/.build/comparison" bash scripts/check-interface.sh
 ```
 
 Команда запускает автоматические поведенческие проверки (включая EN/RU-ресурсы, сохранение языка и темы, очистку с сохранением защищённых записей и изображений после перезапуска и отказ сохранения при очистке): поиск и дубликаты, ограничения истории на 1000 элементах, сохранение защищённых записей, коллекции, редактирование шаблонов, восстановление базы, уборка файлов изображений, отказ первого сохранения, исключения и смена источника, конфиденциальные метки, собственные записи, HTML-only, RTF/HTML и изображения. Тесты работают во временных каталогах и с отдельными `NSPasteboard`; системный буфер пользователя не читают и не изменяют.
@@ -121,9 +152,9 @@ bash scripts/check-interface.sh
 Режим проверки интерфейса создаёт отдельную библиотеку с примерами, не включает запись общего буфера, горячую клавишу и автозапуск:
 
 ```sh
-open -n dist/ClipShelf.app --args --verify-ui
+open -n /Applications/ClipShelf.app --args --verify-ui
 ```
 
-Дополнительные аргументы: `--light`, `--dark`, `--system` для темы; `--english`, `--russian` для языка; `--long` для длинного текста; `--empty` для отсутствия демонстрационных данных в новой библиотеке; `--protected-only` для очистки обычных демонстрационных записей; `--onboarding` для приветственного окна. Без переопределения язык и тема берутся из сохранённых тестовых настроек. `--reset-preferences` сбрасывает только тестовые настройки, обычные настройки приложения не затрагиваются. Для отдельной библиотеки можно передать переменную окружения `CLIPSHELF_VERIFY_DIR` при прямом запуске `dist/ClipShelf.app/Contents/MacOS/ClipShelf --verify-ui`. Обычный запуск не содержит демонстрационных записей.
+Дополнительные аргументы: `--light`, `--dark`, `--system` для темы; `--english`, `--russian` для языка; `--long` для длинного текста; `--empty` для отсутствия демонстрационных данных в новой библиотеке; `--protected-only` для очистки обычных демонстрационных записей; `--onboarding` для приветственного окна. Без переопределения язык и тема берутся из сохранённых тестовых настроек. `--reset-preferences` сбрасывает только тестовые настройки, обычные настройки приложения не затрагиваются. Для отдельной библиотеки можно передать переменную окружения `CLIPSHELF_VERIFY_DIR` при прямом запуске `/Applications/ClipShelf.app/Contents/MacOS/ClipShelf --verify-ui`. Обычный запуск не содержит демонстрационных записей.
 
 Системные проверки чтения из Safari/TextEdit и автоматической вставки после выдачи/отзыва разрешений требуют участия пользователя в системных настройках. Они не подменяются успешными тестами отдельных сервисов. Результаты выполненных проверок — в прилагаемом отчёте.

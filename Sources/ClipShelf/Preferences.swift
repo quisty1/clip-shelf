@@ -22,7 +22,20 @@ struct Shortcut: Codable, Equatable {
         get { interface.theme }
         set { interface.theme = newValue; interfaceChanged?() }
     }
-    var paused: Bool { didSet { defaults.set(paused, forKey: "paused") } }
+    var rememberFilters: Bool { didSet { defaults.set(rememberFilters, forKey: "rememberFilters") } }
+    var compact: Bool { didSet { defaults.set(compact, forKey: "compact") } }
+    var fontSize: Double { didSet { defaults.set(fontSize, forKey: "fontSize") } }
+    var overrides: [String:Int] { didSet { defaults.set(overrides, forKey: "typeDays") } }
+    var requireAuth: Bool { didSet { defaults.set(requireAuth, forKey: "auth") } }
+    var blur: Bool { didSet { defaults.set(blur, forKey: "blur") } }
+    var pauseEnd: Date? { didSet { defaults.set(pauseEnd, forKey: "pauseEnd") } }
+    var paused: Bool {
+        didSet {
+            if !paused { pauseEnd = nil }
+            defaults.set(paused, forKey: "paused")
+            interfaceChanged?()
+        }
+    }
     var completedOnboarding: Bool { didSet { defaults.set(completedOnboarding, forKey: "onboarded") } }
     var historyLimit: Int { didSet { defaults.set(historyLimit, forKey: "limit") } }
     var retentionDays: Int { didSet { defaults.set(retentionDays, forKey: "days") } }
@@ -32,6 +45,13 @@ struct Shortcut: Codable, Equatable {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         interface = InterfacePreferences(defaults: defaults)
+        rememberFilters = defaults.bool(forKey: "rememberFilters")
+        compact = defaults.bool(forKey: "compact")
+        fontSize = defaults.object(forKey: "fontSize") as? Double ?? 13
+        overrides = defaults.dictionary(forKey: "typeDays") as? [String:Int] ?? [:]
+        requireAuth = defaults.bool(forKey: "auth")
+        blur = defaults.bool(forKey: "blur")
+        pauseEnd = defaults.object(forKey: "pauseEnd") as? Date
         paused = defaults.bool(forKey: "paused")
         completedOnboarding = defaults.bool(forKey: "onboarded")
         historyLimit = max(100, defaults.object(forKey: "limit") as? Int ?? 1000)

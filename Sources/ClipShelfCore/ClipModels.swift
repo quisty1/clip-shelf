@@ -78,32 +78,46 @@ public struct ClipPayload: Sendable {
         let strings = Localizer(language: language)
         if !title.isEmpty { return title }
         if kind == .image { return strings("Image") }
-        let line = text?.split(whereSeparator: \.isNewline).first.map(String.init) ?? strings("Empty Text")
-        return String(line.prefix(160))
+        guard let text else { return strings("Empty Text") }
+        let first = text.drop(while: { $0.isNewline }).prefix(160).prefix(while: { !$0.isNewline })
+        return first.isEmpty ? strings("Empty Text") : String(first)
     }
 }
 
 @MainActor @Observable public final class ClipCollection {
     public var id: UUID
     public var name: String
+    public var symbol = "folder"
+    public var color = 0
     public var createdAt: Date
     public init(name: String) { id = UUID(); self.name = name; createdAt = Date() }
 }
 
 public enum TextTransform: String, CaseIterable, Sendable {
-    case plain, trim, uppercase, lowercase
+    case plain, trim, uppercase, lowercase, cleanURL
     public var label: String { label(language: .english) }
     public func label(language: AppLanguage) -> String {
         let strings = Localizer(language: language)
         return switch self {
+        case .cleanURL: strings("Remove Tracking Parameters")
         case .plain: strings("Plain Text")
         case .trim: strings("Trim Whitespace")
         case .uppercase: strings("UPPERCASE")
         case .lowercase: strings("lowercase")
         }
     }
+    private static func clean(_ string: String) -> String {
+        guard var url = URLComponents(string: string), url.host != nil, let query = url.percentEncodedQuery else { return string }
+        let parts = query.split(separator: "&", omittingEmptySubsequences: false).filter { item in
+            let key = item.prefix { $0 != "=" }.lowercased()
+            return !key.hasPrefix("utm_") && !["fbclid","gclid","msclkid","yclid","_ga"].contains(key)
+        }
+        url.percentEncodedQuery = parts.isEmpty ? nil : parts.joined(separator: "&")
+        return url.string ?? string
+    }
     public func apply(_ value: String) -> String {
         switch self {
+        case .cleanURL: Self.clean(value)
         case .plain: value
         case .trim: value.trimmingCharacters(in: .whitespacesAndNewlines)
         case .uppercase: value.uppercased()
@@ -156,9 +170,11 @@ struct EntrySnapshot: Codable {
     }
 }
 struct CollectionSnapshot: Codable {
+    var color: Int?
+    var symbol: String?
     var id: UUID; var name: String; var createdAt: Date
-    @MainActor init(_ c: ClipCollection) { id = c.id; name = c.name; createdAt = c.createdAt }
+    @MainActor init(_ c: ClipCollection) { symbol = c.symbol; color = c.color; id = c.id; name = c.name; createdAt = c.createdAt }
     @MainActor func materialize() -> ClipCollection {
-        let c = ClipCollection(name: name); c.id = id; c.createdAt = createdAt; return c
+        let c = ClipCollection(name: name); c.id = id; c.createdAt = createdAt; c.symbol = symbol ?? "folder"; c.color = color ?? 0; return c
     }
 }

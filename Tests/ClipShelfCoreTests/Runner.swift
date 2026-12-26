@@ -16,6 +16,10 @@ func require<T>(_ value: T?) throws -> T {
         let permissions = PermissionHelpTests()
         let interface = InterfaceTests()
         let tests: [(String, () throws -> Void)] = [
+            ("commands and batch collections", LibraryTests().commandsAndFolders),
+            ("variables and link cleanup", LibraryTests().templates),
+            ("undo, retention plan and archive", LibraryTests().undoRetentionAndArchive),
+            ("10k search", LibraryTests().largeLibrary),
             ("interface preference defaults and persistence", interface.settingsDefaultPersistAndRecoverFromInvalidValues),
             ("complete EN/RU localization", interface.translationsCoverBothLanguagesAndFormatArguments),
             ("localized presentation preserves content", interface.presentationTranslatesWithoutChangingSavedContent),
