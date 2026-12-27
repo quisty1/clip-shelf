@@ -12,6 +12,8 @@ Check the ZIP with `shasum -a 256 -c SHA256SUMS` from the folder containing both
 
 ClipShelf is a menu bar clipboard manager for Apple Silicon Macs running macOS 14 or later. It keeps a searchable history of text, links and images, with favorites, collections and reusable templates. The interface supports English and Russian. Everything stays on your Mac.
 
+![Library with sample clipboard entries](docs/preview.png)
+
 ### Build and open
 
 With Swift 6.2 or later from the macOS Command Line Tools:
