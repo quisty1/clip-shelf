@@ -1,0 +1,25 @@
+.github/workflows/release.yml
+  s_df26f1e1dd54c3::t_28078c58a6904b 1-62
+CHANGELOG.md
+  s_df26f1e1dd54c3::t_5f0fc588a6db44 1-11
+README.md
+  s_df26f1e1dd54c3::t_e3d8f05fb13a9d 3-8
+scripts/build-app.sh
+  s_df26f1e1dd54c3::t_0d9202ba7fb996 7,50-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8a9705e70fc90ad70c2d9776aeb44e7cda29a6b6",
+  "prompts": {},
+  "sessions": {
+    "s_df26f1e1dd54c3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b802-2264-7043-9913-c31f273d4b1d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Брагин Ярослав <bragin.yaroslav@zoloto585.ru>"
+    }
+  }
+}
