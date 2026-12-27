@@ -4,7 +4,7 @@ PROJECT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 DESTINATION="${1:-/Applications}"
 SIGNING_DIR="$HOME/Library/Application Support/ClipShelf Signing"
 KEYCHAIN="$SIGNING_DIR/signing.keychain-db"
-if [[ ! -f "$KEYCHAIN" || ! -f "$SIGNING_DIR/password" ]]; then
+if [[ "${ADHOC_SIGN:-0}" != 1 ]] && [[ ! -f "$KEYCHAIN" || ! -f "$SIGNING_DIR/password" ]]; then
     printf 'Set up the local signing identity first: bash "%s/scripts/create-signing-key.sh"\n' "$PROJECT_DIR" >&2
     exit 1
 fi
@@ -47,6 +47,14 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 swift "$PROJECT_DIR/scripts/MakeIcon.swift" "$APP/Contents/Resources/AppIcon.icns"
+if [[ "${ADHOC_SIGN:-0}" == 1 ]]; then
+    /usr/bin/codesign --force --sign - --timestamp=none "$APP"
+    /usr/bin/codesign --verify --strict "$APP"
+    # Export only into an empty staging directory. Never replace an installed app.
+    [[ ! -e "$DESTINATION/ClipShelf.app" ]] || exit 1
+    mv "$APP" "$DESTINATION/"
+    exit 0
+fi
 /usr/bin/security unlock-keychain -p "$(< "$SIGNING_DIR/password")" "$KEYCHAIN"
 /usr/bin/codesign --force --keychain "$KEYCHAIN" --sign 'ClipShelf Local Code Signing' --timestamp=none "$APP"
 /usr/bin/codesign --verify --strict "$APP"
